@@ -91,6 +91,7 @@ body.page main{padding-bottom:0}body.page #v-about,body.page #v-nxt,body.page #v
 #zoom{position:fixed;z-index:14;right:16px;bottom:12px;display:flex;align-items:center;gap:10px;background:var(--paper);padding:6px 12px;border:1px solid var(--rule);border-radius:20px;opacity:0;transition:opacity .8s .6s}
 #zoom input{width:150px;accent-color:#000}
 #filters,#zoom{display:none!important}
+#mainNav [hidden]{display:none!important}
 body.space #filters,body.space #zoom{opacity:1}
 body.detail #filters,body.detail #zoom,body.page #zoom,body.page #filters,body:not(.space) #filters,body:not(.space) #zoom{opacity:0;pointer-events:none}
 /* entry (detail / section pages) */
@@ -1752,13 +1753,15 @@ function abInf(){const sec=document.querySelector('#v-story.on .ab:nth-child(3)'
   for(const q of pts){const flick=.55+.45*Math.sin(q.p+t*2.2),near=Math.max(0,1-Math.abs(q.x-sweep)/(W*.08));const al=(q.b?.3:.16)*flick+near*.35;g.fillStyle=`rgba(13,13,13,${al.toFixed(3)})`;g.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
   raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 /* ---------- routing ---------- */
+const OC_HIDDEN=true;/* Open Call: set to false to show the page again */
 const SECTIONS=[['about','Home','—'],['story','About','—'],['nxt','DNDNXT','01'],['catalog','↳ The Collection','AR'],['artists','↳ The Artists',String(ARTISTS.length).padStart(2,'0')],['mode','DNDMODE','02'],['space','DNDSPACE','03'],['press','Press & Media','—'],['opencall','Open Call','—'],['contact','Contact','—'],['portal','Client portal','→']];
 const secMenu=$('#secMenu');
-function menu(){secMenu.innerHTML=SECTIONS.map(([k,l,n])=>`<button role="menuitem" data-go="${k}" aria-current="${$('#secName').dataset.k===k}">${l}<span>${n}</span></button>`).join('')}
+if(OC_HIDDEN){const b=document.querySelector('#mainNav [data-go="opencall"]');b&&(b.hidden=!0);const c=document.querySelector('#mainNav [data-go="contact"] .mn');c&&(c.textContent='[06]')}
+function menu(){secMenu.innerHTML=SECTIONS.filter(x=>!(OC_HIDDEN&&x[0]==='opencall')).map(([k,l,n])=>`<button role="menuitem" data-go="${k}" aria-current="${$('#secName').dataset.k===k}">${l}<span>${n}</span></button>`).join('')}
 $('#secB').onclick=e=>{e.stopPropagation();menu();const on=!secMenu.classList.contains('on');secMenu.classList.toggle('on',on);$('#secB').setAttribute('aria-expanded',on)};
 addEventListener('click',()=>{secMenu.classList.remove('on');$('#secB').setAttribute('aria-expanded',false)});
 let lastSec='catalog';
-function go(k,opts={}){document.body.dataset.pg=({artist:'nxt',room:'nxt'})[k]||k;if(window.COS&&COS.cur&&COS.cur!==k)COS.warp();if(window.COS)COS.cur=k;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.body.classList.toggle('detail',k==='detail');document.body.classList.toggle('onabout',k==='about');document.body.classList.toggle('page',k!=='catalog'&&k!=='detail');
+function go(k,opts={}){if(OC_HIDDEN&&k==='opencall')k='about';document.body.dataset.pg=({artist:'nxt',room:'nxt'})[k]||k;if(window.COS&&COS.cur&&COS.cur!==k)COS.warp();if(window.COS)COS.cur=k;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.body.classList.toggle('detail',k==='detail');document.body.classList.toggle('onabout',k==='about');document.body.classList.toggle('page',k!=='catalog'&&k!=='detail');
  {const it=opts.item,nk=k==='detail'?(it&&it.ex?'mode':it&&it.sv?'space':'nxt'):({about:'home',story:'about',nxt:'nxt',room:'nxt',catalog:'nxt',artists:'nxt',ar:'nxt',mode:'mode',space:'space',network:'space',contact:'contact'})[k]||'';document.querySelectorAll('#mainNav [data-nav]').forEach(b=>{const on=b.dataset.nav===nk;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
  if(k!=='detail'){lastSec=k;const s=SECTIONS.find(x=>x[0]===k)||['ar','DNDNXT'];$('#secName').textContent=k==='network'?'DNDSPACE · The Network':k==='catalog'?'DNDNXT · Collection':k==='artists'?'DNDNXT · Artists':s[1];$('#secName').dataset.k=k}
  const v=$('#v-'+k);if(k==='nxt'){v.innerHTML=pageNXT()}if(k==='artist'){v.innerHTML=pageARTIST(opts.slug||ARTIST_CUR)}if(k==='room'){v.innerHTML=pageROOM();initStack(v.querySelector('.stk'),ITEMS.filter(it=>it.w).map(it=>({id:it.id,t:it.t,sub:it.dur,art:it.art,wall:1})))}
