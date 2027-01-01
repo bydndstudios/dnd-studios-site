@@ -1480,7 +1480,7 @@ const LISTINGS=[
  ['Oct 2026','Luma','AVIATRIX x Ken Shep | Solo Art Show','Hosted by DND Infinity Group at Workhouse Arts Center, Lorton, VA.','https://luma.com/jnzpl9bn','View']];
 const prow=([d,o,h,n,u,l],k)=>`<a class="prow" href="${u}" target="_blank" rel="noopener"><span class="pn mono">${String(k+1).padStart(2,'0')}</span><span class="pd mono">${d}<b>${o}</b></span><span class="ph">${h}<em>${n}</em></span><span class="pr mono">${l||'Read'} <i>→</i></span></a>`;
 /* Open call: set OC_APPLY to the live application link when it's ready */
-const OC_APPLY='https://forms.gle/61VosttxhncKk37R7',OC_OPEN=Date.UTC(2027,0,1,5),OC_CLOSE=Date.UTC(2027,2,2,5); // opens Jan 1, 2027 and closes after Mar 1, 2027 (Eastern time)
+const OC_APPLY='https://docs.google.com/forms/d/e/1FAIpQLSeyQQWFd35eIp6On7i_cgzArgxOYbt6OPShdar56xLqAn9ZlQ/viewform?usp=send_form',OC_OPEN=Date.UTC(2027,0,1,5),OC_CLOSE=Date.UTC(2027,2,2,5); // opens Jan 1, 2027 and closes after Mar 1, 2027 (Eastern time)
 function ocCta(){const n=Date.now();
  if(n>=OC_CLOSE)return `<div class="pr-k mono">Applications closed</div><p>Thank you to every artist who applied. Selected artists will be contacted directly.</p>`;
  if(n>=OC_OPEN)return `<a class="oc-apply mono" href="${OC_APPLY}" target="_blank" rel="noopener">Apply now →</a>`;
@@ -1494,7 +1494,7 @@ function pageOPENCALL(){return `<article class="press2 oc">
   <div><div class="pr-k mono">Submit</div><p>Contact info, an artist résumé, a website or portfolio link, and three works that show your range.</p></div>
   <div><div class="pr-k mono">Deadline</div><p>Free to apply. Applications close <b>March 1, 2027</b>.</p></div>
  </div></section>
- <section class="pr-sec pr-ask">${ocCta()}</section>
+ <section class="pr-sec pr-ask"><div class="pr-k mono">How to apply</div><ol class="pr-steps"><li><b>01</b><span>Get your materials ready: your contact info, artist résumé, website or portfolio link, and three works that show your range.</span></li><li><b>02</b><span>Open the application form and fill it out. It takes a few minutes and it’s free.</span></li><li><b>03</b><span>Submit by March 1, 2027. Selected artists will be contacted directly.</span></li></ol>${ocCta()}</section>
 </article>`}
 document.addEventListener('submit',async e=>{if(e.target.id!=='ocForm')return;e.preventDefault();const f=e.target,m=$('#ocMsg'),n=f.elements.name.value.trim(),em=f.elements.email.value.trim();
  if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){m.textContent='Add your name and a valid email.';return}m.textContent='Adding you…';
@@ -1753,7 +1753,7 @@ function abInf(){const sec=document.querySelector('#v-story.on .ab:nth-child(3)'
   for(const q of pts){const flick=.55+.45*Math.sin(q.p+t*2.2),near=Math.max(0,1-Math.abs(q.x-sweep)/(W*.08));const al=(q.b?.3:.16)*flick+near*.35;g.fillStyle=`rgba(13,13,13,${al.toFixed(3)})`;g.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
   raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 /* ---------- routing ---------- */
-const OC_HIDDEN=true;/* Open Call: set to false to show the page again */
+const OC_HIDDEN=false;/* Open Call: set to false to show the page again */
 const SECTIONS=[['about','Home','—'],['story','About','—'],['nxt','DNDNXT','01'],['catalog','↳ The Collection','AR'],['artists','↳ The Artists',String(ARTISTS.length).padStart(2,'0')],['mode','DNDMODE','02'],['space','DNDSPACE','03'],['press','Press & Media','—'],['opencall','Open Call','—'],['contact','Contact','—'],['portal','Client portal','→']];
 const secMenu=$('#secMenu');
 if(OC_HIDDEN){const b=document.querySelector('#mainNav [data-go="opencall"]');b&&(b.hidden=!0);const c=document.querySelector('#mainNav [data-go="contact"] .mn');c&&(c.textContent='[06]')}
