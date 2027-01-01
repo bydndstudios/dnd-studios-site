@@ -1753,7 +1753,9 @@ function abInf(){const sec=document.querySelector('#v-story.on .ab:nth-child(3)'
   for(const q of pts){const flick=.55+.45*Math.sin(q.p+t*2.2),near=Math.max(0,1-Math.abs(q.x-sweep)/(W*.08));const al=(q.b?.3:.16)*flick+near*.35;g.fillStyle=`rgba(13,13,13,${al.toFixed(3)})`;g.fillRect(q.x-q.s/2,q.y-q.s/2,q.s,q.s)}
   raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 /* ---------- routing ---------- */
-const OC_HIDDEN=false;/* Open Call: set to false to show the page again */
+const OC_HIDDEN=false;
+const PATHS={about:'/',story:'/about',nxt:'/nxt',catalog:'/collection',artists:'/artists',ar:'/ar',mode:'/mode',space:'/space',network:'/network',press:'/press',opencall:'/open-call',contact:'/contact',portal:'/portal',terms:'/terms',privacy:'/privacy',access:'/accessibility'},TITLES={story:'About',nxt:'DNDNXT',catalog:'Collection',artists:'Artists',ar:'AR',mode:'DNDMODE',space:'DNDSPACE',network:'The Network',press:'Press & Media',opencall:'Open Call',contact:'Contact',portal:'Client Portal',terms:'Terms of Use',privacy:'Privacy Policy',access:'Accessibility'},ROUTE=Object.fromEntries(Object.entries(PATHS).map(([k,v])=>[v,k])),routeNow=()=>ROUTE[location.pathname.replace(/\/+$/,'')||'/'];
+let PEND=routeNow();if(PEND==='about'||(OC_HIDDEN&&PEND==='opencall'))PEND=null;/* Open Call: set to false to show the page again */
 const SECTIONS=[['about','Home','—'],['story','About','—'],['nxt','DNDNXT','01'],['catalog','↳ The Collection','AR'],['artists','↳ The Artists',String(ARTISTS.length).padStart(2,'0')],['mode','DNDMODE','02'],['space','DNDSPACE','03'],['press','Press & Media','—'],['opencall','Open Call','—'],['contact','Contact','—'],['portal','Client portal','→']];
 const secMenu=$('#secMenu');
 if(OC_HIDDEN){const b=document.querySelector('#mainNav [data-go="opencall"]');b&&(b.hidden=!0);const c=document.querySelector('#mainNav [data-go="contact"] .mn');c&&(c.textContent='[06]')}
@@ -1761,7 +1763,7 @@ function menu(){secMenu.innerHTML=SECTIONS.filter(x=>!(OC_HIDDEN&&x[0]==='openca
 $('#secB').onclick=e=>{e.stopPropagation();menu();const on=!secMenu.classList.contains('on');secMenu.classList.toggle('on',on);$('#secB').setAttribute('aria-expanded',on)};
 addEventListener('click',()=>{secMenu.classList.remove('on');$('#secB').setAttribute('aria-expanded',false)});
 let lastSec='catalog';
-function go(k,opts={}){if(OC_HIDDEN&&k==='opencall')k='about';document.body.dataset.pg=({artist:'nxt',room:'nxt'})[k]||k;if(window.COS&&COS.cur&&COS.cur!==k)COS.warp();if(window.COS)COS.cur=k;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.body.classList.toggle('detail',k==='detail');document.body.classList.toggle('onabout',k==='about');document.body.classList.toggle('page',k!=='catalog'&&k!=='detail');
+function go(k,opts={}){if(OC_HIDDEN&&k==='opencall')k='about';if(PATHS[k]!=null){if(!opts.nohist&&location.pathname!==PATHS[k])history.pushState({k},'',PATHS[k]);document.title=TITLES[k]?TITLES[k]+' · DND Studios':'DND Studios'}document.body.dataset.pg=({artist:'nxt',room:'nxt'})[k]||k;if(window.COS&&COS.cur&&COS.cur!==k)COS.warp();if(window.COS)COS.cur=k;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.body.classList.toggle('detail',k==='detail');document.body.classList.toggle('onabout',k==='about');document.body.classList.toggle('page',k!=='catalog'&&k!=='detail');
  {const it=opts.item,nk=k==='detail'?(it&&it.ex?'mode':it&&it.sv?'space':'nxt'):({about:'home',story:'about',nxt:'nxt',room:'nxt',catalog:'nxt',artists:'nxt',ar:'nxt',mode:'mode',space:'space',network:'space',contact:'contact'})[k]||'';document.querySelectorAll('#mainNav [data-nav]').forEach(b=>{const on=b.dataset.nav===nk;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
  if(k!=='detail'){lastSec=k;const s=SECTIONS.find(x=>x[0]===k)||['ar','DNDNXT'];$('#secName').textContent=k==='network'?'DNDSPACE · The Network':k==='catalog'?'DNDNXT · Collection':k==='artists'?'DNDNXT · Artists':s[1];$('#secName').dataset.k=k}
  const v=$('#v-'+k);if(k==='nxt'){v.innerHTML=pageNXT()}if(k==='artist'){v.innerHTML=pageARTIST(opts.slug||ARTIST_CUR)}if(k==='room'){v.innerHTML=pageROOM();initStack(v.querySelector('.stk'),ITEMS.filter(it=>it.w).map(it=>({id:it.id,t:it.t,sub:it.dur,art:it.art,wall:1})))}
@@ -1776,9 +1778,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#arM').classList.conta
 
 /* ---------- welcome -> warp -> white flash -> space ---------- */
 {let p=0;const msg=['Loading archive','Calibrating light','Mapping artists','Online'];const t=setInterval(()=>{p=Math.min(100,p+9+Math.random()*13);$('#il').style.width=p+'%';$('#ist').textContent=msg[Math.min(3,Math.floor(p/30))];if(p>=100){clearInterval(t);setTimeout(()=>{$('#intro').classList.add('done');FX.born=performance.now()},350)}},120)}
-function enter(){if(document.body.classList.contains('entered'))return;document.body.classList.add('entered');FX.warp=performance.now();drawTiles();go('about');
+function enter(){if(document.body.classList.contains('entered'))return;document.body.classList.add('entered');FX.warp=performance.now();drawTiles();go(PEND||'about',{nohist:1});PEND=null;
  setTimeout(()=>{document.body.classList.add('space');$('#app').setAttribute('aria-hidden','false');FX.stop=1;COS.start();const f=document.querySelector('.xbtn');f&&f.focus({preventScroll:true})},1500)}
 $('#enterB').onclick=enter;
+if(PEND)setTimeout(enter,0);
+addEventListener('popstate',()=>{if(document.body.classList.contains('entered'))go(routeNow()||'about',{nohist:1})});
 {const ak=new URLSearchParams(location.search).get('ar');if(ak){history.replaceState(null,'',location.pathname);setTimeout(()=>{enter();setTimeout(()=>{go('nxt');setTimeout(()=>{openWork(ak);openWorkAR(ak)},300)},RM?0:900)},0)}}
 if(new URLSearchParams(location.search).get('go')==='portal'){history.replaceState(null,'',location.pathname);setTimeout(()=>{enter();setTimeout(()=>go('portal'),RM?0:900)},0)}
 /* ---- the universe, carried inside: drifting stars with scroll parallax, a star-warp between pages ---- */
